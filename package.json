@@ -10,7 +10,7 @@
     "dev": "node scripts/dev.mjs",
     "dev:client": "vite",
     "dev:server": "node --experimental-strip-types server/index.ts",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-api.mjs",
     "start": "node --experimental-strip-types server/index.ts",
     "create-admin": "node --experimental-strip-types scripts/create-admin.ts",
     "typecheck": "tsc --noEmit",
