@@ -1,0 +1,41 @@
+name: OpenHands Issue Resolver
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+jobs:
+  resolve-issue:
+    if: >-
+      vars.ENABLE_OPENHANDS == 'true' &&
+      (
+        (github.event.action == 'labeled' &&
+          github.event.label.name == 'fix-me' &&
+          contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)) ||
+        (github.event.action == 'created' &&
+          contains(github.event.comment.body, '@openhands-agent') &&
+          contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run OpenHands Resolver
+        uses: all-hands-ai/openhands-resolver@main
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'anthropic/claude-3-5-sonnet-20241022' }}
+          PAT_USERNAME: ${{ secrets.PAT_USERNAME }}
+        with:
+          issue-number: ${{ github.event.issue.number }}
